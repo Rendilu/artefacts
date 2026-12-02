@@ -24,6 +24,7 @@ Seuls les artefacts nouveaux ou modifiés sont à exporter ; les autres sont rep
 2. `db_whoami` : identifiant (`u_…`) et nom de l'utilisateur.
 3. `python3 tools/sync_plan.py data/liste.json --owner-uid <uid> --owner-name <nom>`
    → écrit `data/catalog-src.json` et `data/a-exporter.json` (la liste à exporter).
+   S'il affiche « RIEN À FAIRE », s'arrêter là : rien à construire ni à publier.
 4. Exporter chaque artefact de `data/a-exporter.json` :
    - **page** : `list_files`, puis `read_file` avec `paths` (tous les fichiers) ; copier `index.html`
      dans `src/<slug>/index.html` et les autres fichiers (images…) à côté, sous le même nom.
@@ -44,6 +45,7 @@ Seuls les artefacts nouveaux ou modifiés sont à exporter ; les autres sont rep
      « Région » ont un affichage dédié ; tout le reste s'affiche en fiches.
 5. Relancer `sync_plan.py` avec `--caps data/caps.json` pour enregistrer les capacités.
 6. `python3 tools/thumbs.py --ids <slugs exportés, séparés par des virgules>` : vignettes (sans phrase secrète).
+   S'il échoue (navigateur absent…), continuer sans : l'app affiche alors une icône à la place.
 7. `python3 tools/build.py --thumbs data/thumbs` : met `docs/` à jour.
 8. `git add -A docs && git commit -m "Coffre : …"` puis `tools/publish.sh` (pousse `main` et la branche
    `gh-pages` servie par GitHub Pages). L'app de l'iPhone le voit seule (au lancement, ou Réglages →

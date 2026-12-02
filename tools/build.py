@@ -179,6 +179,12 @@ def make_payload(it, data_dir='data', src_dir='src'):
 PIPELINE = 1  # à augmenter quand la transformation des contenus change : force un nouveau chiffrement
 
 
+def catalog_fp(cat_src):
+    """Empreinte du catalogue en clair (titres, versions…) : permet de savoir s'il y a du nouveau sans rien révéler."""
+    raw = json.dumps({'owner': cat_src.get('owner'), 'items': cat_src.get('items')}, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(raw.encode()).hexdigest()[:24]
+
+
 def item_key(iid):
     """Identifiant public d'un artefact dans sync.json (empreinte : ne révèle rien)."""
     return hashlib.sha256(('artefacts:' + iid).encode()).hexdigest()[:20]
@@ -273,7 +279,7 @@ def main():
     cat_file = write_box(json.dumps(catalog, ensure_ascii=False, separators=(',', ':')).encode())
     meta = {'v': 1, 'build': build, 'kdf': keys['kdf'], 'priv': keys['priv'], 'pub': keys['pub'], 'catalog': cat_file, 'count': len(items)}
     json.dump(meta, open(meta_path, 'w'), separators=(',', ':'))
-    json.dump({'pub': keys['pub'], 'build': build, 'items': sync_items}, open(sync_path, 'w'), separators=(',', ':'), sort_keys=True)
+    json.dump({'pub': keys['pub'], 'build': build, 'fp': catalog_fp(cat_src), 'items': sync_items}, open(sync_path, 'w'), separators=(',', ':'), sort_keys=True)
     removed = 0
     for f in os.listdir(vault):
         if f.endswith('.bin') and f not in used:

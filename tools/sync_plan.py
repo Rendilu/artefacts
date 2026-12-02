@@ -12,7 +12,7 @@ Un artefact dont la version n'a pas bougé depuis la dernière construction est 
 """
 import argparse, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build import item_key, PIPELINE
+from build import item_key, catalog_fp, PIPELINE
 
 KINDS = {'Docs': 'doc', 'Sheets': 'sheet', 'Design': 'design'}
 WHAT = {
@@ -39,7 +39,8 @@ def main():
         j = json.load(open(path, encoding='utf-8'))
         arts += j.get('artifacts', []) if isinstance(j, dict) else j
     sync_path = os.path.join(a.site, 'vault', 'sync.json')
-    prev = json.load(open(sync_path)).get('items', {}) if os.path.exists(sync_path) else {}
+    sj = json.load(open(sync_path)) if os.path.exists(sync_path) else {}
+    prev = sj.get('items', {})
     caps_over = json.load(open(a.caps)) if a.caps and os.path.exists(a.caps) else {}
     old_cat_path = os.path.join(a.data, 'catalog-src.json')
     old = json.load(open(old_cat_path, encoding='utf-8')) if os.path.exists(old_cat_path) else {}
@@ -94,6 +95,10 @@ def main():
         print(f"  - [{t['raison']}] {t['kind']:6} {t['id']}  {t['title']}")
     if skipped:
         print('Types non pris en charge (ignorés) :', '; '.join(skipped))
+    if not todo and not gone and sj.get('fp') == catalog_fp(cat):
+        print('RIEN À FAIRE : le coffre publié est déjà à jour.')
+    else:
+        print('À PUBLIER : exporter ce qui est listé (s\'il y en a), puis construire et publier.')
 
 
 if __name__ == '__main__':
