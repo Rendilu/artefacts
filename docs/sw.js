@@ -1,5 +1,5 @@
 /* Mes Artefacts — service worker : app utilisable hors-ligne. */
-const VERSION = '1.0.24746afb';
+const VERSION = '1.0.58cb7b38';
 const SHELL = `ma-shell-${VERSION}`;
 const VAULT = 'ma-vault';
 const SHELL_FILES = ['./', 'index.html', `app.js?v=${VERSION}`, `app.css?v=${VERSION}`, 'runtime.js', 'manifest.webmanifest',

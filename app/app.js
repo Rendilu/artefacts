@@ -352,6 +352,7 @@
           if (it.thumb) await fetchVault(it.thumb);
           S.offline++;
           if (it.kind === 'doc' || it.kind === 'sheet') getPayload(it).catch(() => {});
+          else if (!S.text.has(it.id)) decryptJson(it.file).then((pl) => indexText(it, pl)).catch(() => {}); // recherche plein texte des pages
         } catch (e) { /* hors ligne */ }
         done++;
         if (done % 4 === 0) updateOfflineInfo();
