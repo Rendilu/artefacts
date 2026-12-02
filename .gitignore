@@ -1,0 +1,10 @@
+# Contenus en clair : ne jamais publier
+data/
+src/
+test-out/
+secret/
+PHRASE-SECRETE*
+*.png.tmp
+# Divers
+__pycache__/
+.DS_Store
