@@ -1,7 +1,7 @@
 /* Mes Artefacts — app iPhone (PWA) : coffre chiffré, bibliothèque, lecteur. */
 (() => {
   'use strict';
-  const APP_VERSION = '1.0.22103062';
+  const APP_VERSION = '1.0.24746afb';
   const V = 'vault/';
   const MAGIC = 'ART1';
   const MODELS = { quick: 'claude-haiku-5-5', default: 'claude-sonnet-5-5', complex: 'claude-opus-5-5' };
@@ -907,7 +907,7 @@
               .map(([v, l]) => `<option value="${v}"${(s.model || 'auto') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
           <button class="item act" id="sTest">${icon('spark')}<span>Tester la clé</span></button>
         </div>
-        <p class="help">Carpathia et Carnet de boucle inventent leurs histoires avec Claude. Sur claude.ai, c'est inclus dans ton abonnement ; ici, l'app appelle directement l'API Claude avec ta clé, facturée à l'usage par Anthropic (console.anthropic.com). Sans clé, ces deux artefacts marchent en mode réduit. La clé reste sur cet iPhone.</p>
+        <p class="help">Carpathia et Carnet de boucle inventent leurs histoires avec Claude. Sur claude.ai, c'est inclus dans ton abonnement ; ici, l'app appelle directement l'API Claude avec ta clé, facturée à l'usage par Anthropic (clé à créer sur platform.claude.com, rubrique API keys). Sans clé, ces deux artefacts marchent en mode réduit. La clé reste sur cet iPhone.</p>
         <h3>Sécurité</h3>
         <div class="group">
           <button class="item act danger" id="sLock">${icon('lock')}<span>Verrouiller et oublier la clé sur cet iPhone</span></button>

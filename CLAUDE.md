@@ -45,8 +45,9 @@ Seuls les artefacts nouveaux ou modifiés sont à exporter ; les autres sont rep
 5. Relancer `sync_plan.py` avec `--caps data/caps.json` pour enregistrer les capacités.
 6. `python3 tools/thumbs.py --ids <slugs exportés, séparés par des virgules>` : vignettes (sans phrase secrète).
 7. `python3 tools/build.py --thumbs data/thumbs` : met `docs/` à jour.
-8. `git add -A docs && git commit -m "Coffre : …" && git push`. L'app de l'iPhone le voit seule
-   (au lancement, ou Réglages → Chercher une mise à jour).
+8. `git add -A docs && git commit -m "Coffre : …"` puis `tools/publish.sh` (pousse `main` et la branche
+   `gh-pages` servie par GitHub Pages). L'app de l'iPhone le voit seule (au lancement, ou Réglages →
+   Chercher une mise à jour).
 
 Types pas encore affichés : Slides, Whiteboard, Tasks, Motion, Data (ignorés par `sync_plan.py`).
 
