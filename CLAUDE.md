@@ -47,11 +47,42 @@ Seuls les artefacts nouveaux ou modifiés sont à exporter ; les autres sont rep
 6. `python3 tools/thumbs.py --ids <slugs exportés, séparés par des virgules>` : vignettes (sans phrase secrète).
    S'il échoue (navigateur absent…), continuer sans : l'app affiche alors une icône à la place.
 7. `python3 tools/build.py --thumbs data/thumbs` : met `docs/` à jour.
-8. `git add -A docs && git commit -m "Coffre : …"` puis `tools/publish.sh` (pousse `main` et la branche
+8. `git add -A docs && git commit -m "Coffre : …"` (le dépôt est public : des nombres dans le message,
+   jamais de titres) puis `tools/publish.sh` (pousse `main` et la branche
    `gh-pages` servie par GitHub Pages). L'app de l'iPhone le voit seule (au lancement, ou Réglages →
    Chercher une mise à jour).
 
 Types pas encore affichés : Slides, Whiteboard, Tasks, Motion, Data (ignorés par `sync_plan.py`).
+
+### Sans le connecteur claude-artifacts (cas des tâches planifiées)
+
+Les tâches planifiées n'ont ni `list_artifacts` ni `db_whoami` : mêmes étapes, avec l'outil Artifact,
+ArtifactData et Claude Docs à la place.
+
+- **Étape 1** : `Artifact` `action: "list"`, `limit: 200` (`page_token` s'il y en a plus) donne le titre,
+  le lien court `claude.ai/artifact/<id>`, le type, la date « updated » et l'épinglage. Puis, pour chaque
+  artefact, `Artifact` `action: "read"` avec `paths` d'un petit fichier : `["index.html"]` (page),
+  `["artifact-type/thumbnail/thumbnail.json"]` (Docs, Sheets), `["project/canvas.json"]` (Design).
+  Le résultat dit « Files saved under …/artifact-files/<UUID> » et « from version <version> ».
+  **Le slug est cet UUID**, jamais l'identifiant court du lien : sinon tout repart comme nouveau et l'app
+  perd les sauvegardes rangées sous l'ancien identifiant. Écrire `data/liste.json` dans l'ordre de la liste :
+  `{"artifacts": [{"slug": "<UUID>", "title": "…", "url": "https://claude.ai/artifact/<id court>", "rel": "mine", "version": "<version>", "kind": "web page", "updated_at": "2026-11-02T18:07:45Z"}, …]}`.
+  Page : `updated_at` = instant de la version (le nombre avant le tiret, en secondes Unix). Docs, Sheets,
+  Design : `"kind"` et `"type_title"` = ce type, `"made_from_type": true`, `updated_at` = date « updated »
+  (`AAAA-MM-JJ`). Ajouter `"pinned": true` si épinglé ; pas de description.
+- **Étape 2** : `ArtifactData` `action: "list"`, collection `data/users/me`, sur une page qui déclare `db`
+  et `user` : le résultat donne l'identifiant (« resolved to your user id … u_… »). Nom : Arziel.
+- **Étape 4** :
+  - page : `Artifact` `action: "list"`, `scope: "files"` donne les fichiers et la déclaration (ses
+    capacités vont dans `data/caps.json`) ; `read` avec `paths` (tous les fichiers), puis copier depuis le
+    dossier indiqué. Base : `ArtifactData` `get` (collection `data/users/me`), sans `out_dir`, affiche les
+    données, `version` et `updatedAt`.
+  - doc : Claude Docs `read` (`ref` projet = slug) pour l'onglet, puis `export` en `markdown` : le fichier
+    est enregistré à part (chemin dans le résultat), le copier dans `data/docs/<slug>.md`.
+  - design : `read` avec `paths: ["project/Main.dc.html"]` → `src/<slug>/Main.dc.html`.
+
+La version d'un Docs change dès qu'on l'ouvre : un doc ouvert depuis la dernière mise à jour repart à
+l'export, c'est normal.
 
 ## Modifier l'app
 
