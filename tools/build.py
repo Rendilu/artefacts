@@ -107,14 +107,18 @@ MIME = {'.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp
 
 
 def inline_assets(html: str, folder: str) -> str:
-    """Remplace les fichiers voisins (images, sons…) référencés par la page par des URL data:."""
-    for name in sorted(os.listdir(folder)):
-        ext = os.path.splitext(name)[1].lower()
-        if name == 'index.html' or ext not in MIME:
+    """Remplace les fichiers voisins (images, sons…) référencés par la page par des URL data:.
+    Les sous-dossiers comptent aussi (ex. faces/koi.jpg) ; les chemins les plus longs passent
+    en premier, pour qu'un nom court ne remplace pas la fin d'un chemin plus long."""
+    rels = [os.path.relpath(os.path.join(root, name), folder).replace(os.sep, '/')
+            for root, _dirs, names in os.walk(folder) for name in names]
+    for rel in sorted(rels, key=lambda r: (-len(r), r)):
+        ext = os.path.splitext(rel)[1].lower()
+        if rel == 'index.html' or ext not in MIME:
             continue
-        data = open(os.path.join(folder, name), 'rb').read()
+        data = open(os.path.join(folder, rel), 'rb').read()
         uri = f'data:{MIME[ext]};base64,{b64(data)}'
-        html = re.sub(r'(?:\./)?' + re.escape(name), lambda m: uri, html)
+        html = re.sub(r'(?:\./)?' + re.escape(rel), lambda m: uri, html)
     return html
 
 

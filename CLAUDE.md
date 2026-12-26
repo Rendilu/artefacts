@@ -27,7 +27,8 @@ Seuls les artefacts nouveaux ou modifiés sont à exporter ; les autres sont rep
    S'il affiche « RIEN À FAIRE », s'arrêter là : rien à construire ni à publier.
 4. Exporter chaque artefact de `data/a-exporter.json` :
    - **page** : `list_files`, puis `read_file` avec `paths` (tous les fichiers) ; copier `index.html`
-     dans `src/<slug>/index.html` et les autres fichiers (images…) à côté, sous le même nom.
+     dans `src/<slug>/index.html` et les autres fichiers (images…) à côté, sous le même chemin
+     (sous-dossiers compris, ex. `src/<slug>/faces/koi.jpg` : `build.py` les intègre aussi).
      `read_declaration` → noter ses capacités dans `data/caps.json`, au format
      `{"<slug>": ["db", "sample", "downloads", "user"]}` (noms courts).
      Si la page utilise une base (`db`) : repérer dans son code les chemins utilisés
